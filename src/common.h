@@ -19,6 +19,11 @@ struct Pose {
     double yaw = 0.0;
 };
 
+struct TrajectoryPoint {
+    double x = 0.0;
+    double y = 0.0;
+};
+
 inline double distance(double x1, double y1, double x2, double y2) {
     const double dx = x1 - x2;
     const double dy = y1 - y2;

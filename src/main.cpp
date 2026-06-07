@@ -3,6 +3,7 @@
 #include "obstacle/Obstacle.h"
 #include "planner/AStar.h"
 #include "planner/DWA.h"
+#include "planner/PathSmoother.h"
 #include "vehicle/Vehicle.h"
 #include "visualization/Viewer.h"
 
@@ -57,6 +58,8 @@ int main(int argc, char** argv) {
         std::cerr << "Failed to find a global path." << std::endl;
         return 1;
     }
+    PathSmoother pathSmoother;
+    const std::vector<TrajectoryPoint> smoothedPath = pathSmoother.smooth(map, globalPath);
 
     Vehicle vehicle(start.x + 0.5, start.y + 0.5, 0.0, 0.0);
     DWAPlanner dwa;
@@ -82,7 +85,7 @@ int main(int argc, char** argv) {
         }
 
         std::vector<TrajectoryPoint> localTrajectory;
-        const ControlCommand command = dwa.plan(vehicle, map, obstacles, globalPath, localTrajectory);
+        const ControlCommand command = dwa.plan(vehicle, map, obstacles, smoothedPath, localTrajectory);
         vehicle.update(command.acceleration, command.angularVelocity, dt);
 
         const Pose pose = vehicle.pose();
@@ -101,7 +104,7 @@ int main(int argc, char** argv) {
         }
         reachedGoal = distance(pose.x, pose.y, goal.x + 0.5, goal.y + 0.5) < 0.9;
 
-        if (viewer && !viewer->draw(map, globalPath, localTrajectory, vehicleHistory, obstacles, vehicle, start, goal, reachedGoal)) {
+        if (viewer && !viewer->draw(map, globalPath, smoothedPath, localTrajectory, vehicleHistory, obstacles, vehicle, start, goal, reachedGoal)) {
             break;
         }
 

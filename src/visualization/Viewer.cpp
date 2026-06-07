@@ -8,6 +8,7 @@ Viewer::Viewer(int cellSize) : cellSize_(cellSize), windowName_("Autonomous Path
 
 bool Viewer::draw(const GridMap& map,
                   const std::vector<Point>& globalPath,
+                  const std::vector<TrajectoryPoint>& smoothedPath,
                   const std::vector<TrajectoryPoint>& localTrajectory,
                   const std::vector<TrajectoryPoint>& vehicleHistory,
                   const std::vector<Obstacle>& obstacles,
@@ -31,6 +32,14 @@ bool Viewer::draw(const GridMap& map,
         cv::line(canvas,
                  toPixel(globalPath[i - 1].x + 0.5, globalPath[i - 1].y + 0.5),
                  toPixel(globalPath[i].x + 0.5, globalPath[i].y + 0.5),
+                 cv::Scalar(220, 190, 120),
+                 1);
+    }
+
+    for (size_t i = 1; i < smoothedPath.size(); ++i) {
+        cv::line(canvas,
+                 toPixel(smoothedPath[i - 1].x, smoothedPath[i - 1].y),
+                 toPixel(smoothedPath[i].x, smoothedPath[i].y),
                  cv::Scalar(230, 150, 40),
                  2);
     }
@@ -68,7 +77,7 @@ bool Viewer::draw(const GridMap& map,
              2);
 
     cv::putText(canvas,
-                reachedGoal ? "Goal reached" : "A*: orange | DWA: green | Dynamic obstacles: red",
+                reachedGoal ? "Goal reached" : "Raw A*: light orange | Smooth path: orange | DWA: green | History: purple",
                 cv::Point(12, 24),
                 cv::FONT_HERSHEY_SIMPLEX,
                 0.55,

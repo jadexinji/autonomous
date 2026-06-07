@@ -13,6 +13,7 @@ add_executable(autonomous_planner
     src/map/GridMap.cpp
     src/planner/AStar.cpp
     src/planner/DWA.cpp
+    src/planner/PathSmoother.cpp
     src/vehicle/Vehicle.cpp
     src/obstacle/Obstacle.cpp
     src/visualization/Viewer.cpp

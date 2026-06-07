@@ -12,11 +12,6 @@ struct ControlCommand {
     double angularVelocity = 0.0;
 };
 
-struct TrajectoryPoint {
-    double x = 0.0;
-    double y = 0.0;
-};
-
 class DWAPlanner {
 public:
     DWAPlanner();
@@ -24,7 +19,7 @@ public:
     ControlCommand plan(const Vehicle& vehicle,
                         const GridMap& map,
                         const std::vector<Obstacle>& obstacles,
-                        const std::vector<Point>& globalPath,
+                        const std::vector<TrajectoryPoint>& referencePath,
                         std::vector<TrajectoryPoint>& bestTrajectory) const;
 
 private:
@@ -41,11 +36,11 @@ private:
                            double angularVelocity,
                            const GridMap& map,
                            const std::vector<Obstacle>& obstacles,
-                           const std::vector<Point>& globalPath,
-                           const Point& localGoal,
+                           const std::vector<TrajectoryPoint>& referencePath,
+                           const TrajectoryPoint& localGoal,
                            std::vector<TrajectoryPoint>& trajectory) const;
 
-    Point chooseLocalGoal(const Pose& pose, const std::vector<Point>& globalPath) const;
+    TrajectoryPoint chooseLocalGoal(const Pose& pose, const std::vector<TrajectoryPoint>& referencePath) const;
     double staticClearance(const GridMap& map, double x, double y) const;
-    double pathDistance(const std::vector<Point>& globalPath, double x, double y) const;
+    double pathDistance(const std::vector<TrajectoryPoint>& referencePath, double x, double y) const;
 };
