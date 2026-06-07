@@ -8,11 +8,6 @@ A C++17 autonomous vehicle path planning demo with A* global planning, DWA local
 - OpenCV
 - C++17 compiler
 
-On macOS with Homebrew:
-
-```bash
-brew install cmake opencv
-```
 
 ## Build
 
