@@ -1,0 +1,31 @@
+#pragma once
+
+#include "common.h"
+#include "map/GridMap.h"
+#include "obstacle/Obstacle.h"
+#include "planner/DWA.h"
+#include "vehicle/Vehicle.h"
+
+#include <opencv2/opencv.hpp>
+#include <string>
+#include <vector>
+
+class Viewer {
+public:
+    explicit Viewer(int cellSize);
+
+    bool draw(const GridMap& map,
+              const std::vector<Point>& globalPath,
+              const std::vector<TrajectoryPoint>& localTrajectory,
+              const std::vector<Obstacle>& obstacles,
+              const Vehicle& vehicle,
+              const Point& start,
+              const Point& goal,
+              bool reachedGoal);
+
+private:
+    int cellSize_;
+    std::string windowName_;
+
+    cv::Point toPixel(double x, double y) const;
+};
