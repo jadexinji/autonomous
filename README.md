@@ -92,49 +92,31 @@ DWA 用于车辆运动过程中的局部避障。系统会在当前速度附近�
 - CMake
 - OpenCV
 
-macOS + Homebrew 环境可使用：
-
-```bash
-brew install cmake opencv
-```
-
-如果终端无法直接识别 `cmake`，可以先执行：
-
-```bash
-export PATH="/opt/homebrew/bin:$PATH"
-```
-
 ## 编译运行
 
-进入项目目录：
+在项目根目录下执行：
 
 ```bash
-cd /Users/jade/Desktop/autonomous
-```
-
-编译项目：
-
-```bash
-cmake -S . -B build -DCMAKE_PREFIX_PATH=/opt/homebrew
+cmake -S . -B build
 cmake --build build
 ```
 
-运行可视化窗口：
+运行可视化演示：
 
 ```bash
 ./build/autonomous_planner
 ```
 
-运行无窗口测试：
+运行无窗口验证：
 
 ```bash
 ./build/autonomous_planner --headless
 ```
 
-成功到达目标时会输出类似：
+如果程序正常到达目标点，会输出类似结果：
 
 ```text
-Goal reached. Final pose: (56.2427, 25.6918)
+Goal reached. Final pose: (56.2836, 25.7399)
 ```
 
 ## 可视化说明
