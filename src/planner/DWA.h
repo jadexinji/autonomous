@@ -41,9 +41,11 @@ private:
                            double angularVelocity,
                            const GridMap& map,
                            const std::vector<Obstacle>& obstacles,
+                           const std::vector<Point>& globalPath,
                            const Point& localGoal,
                            std::vector<TrajectoryPoint>& trajectory) const;
 
     Point chooseLocalGoal(const Pose& pose, const std::vector<Point>& globalPath) const;
     double staticClearance(const GridMap& map, double x, double y) const;
+    double pathDistance(const std::vector<Point>& globalPath, double x, double y) const;
 };

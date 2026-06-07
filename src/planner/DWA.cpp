@@ -32,7 +32,7 @@ ControlCommand DWAPlanner::plan(const Vehicle& vehicle,
     for (double velocity = minVelocity; velocity <= maxVelocity + 1e-6; velocity += 0.2) {
         for (double angularVelocity = -maxAngularVelocity_; angularVelocity <= maxAngularVelocity_ + 1e-6; angularVelocity += 0.2) {
             std::vector<TrajectoryPoint> trajectory;
-            const double score = scoreTrajectory(pose, currentVelocity, velocity, angularVelocity, map, obstacles, localGoal, trajectory);
+            const double score = scoreTrajectory(pose, currentVelocity, velocity, angularVelocity, map, obstacles, globalPath, localGoal, trajectory);
             if (score > bestScore) {
                 bestScore = score;
                 bestVelocity = velocity;
@@ -60,6 +60,7 @@ double DWAPlanner::scoreTrajectory(const Pose& startPose,
                                    double angularVelocity,
                                    const GridMap& map,
                                    const std::vector<Obstacle>& obstacles,
+                                   const std::vector<Point>& globalPath,
                                    const Point& localGoal,
                                    std::vector<TrajectoryPoint>& trajectory) const {
     Pose pose = startPose;
@@ -84,7 +85,7 @@ double DWAPlanner::scoreTrajectory(const Pose& startPose,
         for (const Obstacle& obstacle : obstacles) {
             const double clearance = distance(pose.x, pose.y, obstacle.x, obstacle.y) - obstacle.radius;
             minDynamicClearance = std::min(minDynamicClearance, clearance);
-            if (clearance < 0.45) {
+            if (clearance < 0.65) {
                 return -1000.0;
             }
         }
@@ -97,8 +98,9 @@ double DWAPlanner::scoreTrajectory(const Pose& startPose,
     const double velocityScore = targetVelocity / maxSpeed_;
     const double endGoalDistance = distance(pose.x, pose.y, localGoal.x + 0.5, localGoal.y + 0.5);
     const double progressScore = std::clamp(startGoalDistance - endGoalDistance, -1.0, 1.0);
+    const double trackingScore = 1.0 / (1.0 + pathDistance(globalPath, pose.x, pose.y));
 
-    return progressScore * 0.45 + headingScore * 0.25 + staticScore * 0.15 + dynamicScore * 0.05 + velocityScore * 0.10;
+    return trackingScore * 0.30 + progressScore * 0.25 + headingScore * 0.15 + staticScore * 0.10 + dynamicScore * 0.15 + velocityScore * 0.05;
 }
 
 Point DWAPlanner::chooseLocalGoal(const Pose& pose, const std::vector<Point>& globalPath) const {
@@ -144,4 +146,17 @@ double DWAPlanner::staticClearance(const GridMap& map, double x, double y) const
     }
 
     return minClearance;
+}
+
+double DWAPlanner::pathDistance(const std::vector<Point>& globalPath, double x, double y) const {
+    if (globalPath.empty()) {
+        return 0.0;
+    }
+
+    double minDistance = std::numeric_limits<double>::infinity();
+    for (const Point& point : globalPath) {
+        minDistance = std::min(minDistance, distance(x, y, point.x + 0.5, point.y + 0.5));
+    }
+
+    return minDistance;
 }

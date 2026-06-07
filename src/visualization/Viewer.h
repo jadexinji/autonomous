@@ -17,6 +17,7 @@ public:
     bool draw(const GridMap& map,
               const std::vector<Point>& globalPath,
               const std::vector<TrajectoryPoint>& localTrajectory,
+              const std::vector<TrajectoryPoint>& vehicleHistory,
               const std::vector<Obstacle>& obstacles,
               const Vehicle& vehicle,
               const Point& start,

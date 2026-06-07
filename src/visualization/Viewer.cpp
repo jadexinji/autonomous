@@ -9,6 +9,7 @@ Viewer::Viewer(int cellSize) : cellSize_(cellSize), windowName_("Autonomous Path
 bool Viewer::draw(const GridMap& map,
                   const std::vector<Point>& globalPath,
                   const std::vector<TrajectoryPoint>& localTrajectory,
+                  const std::vector<TrajectoryPoint>& vehicleHistory,
                   const std::vector<Obstacle>& obstacles,
                   const Vehicle& vehicle,
                   const Point& start,
@@ -39,6 +40,14 @@ bool Viewer::draw(const GridMap& map,
                  toPixel(localTrajectory[i - 1].x, localTrajectory[i - 1].y),
                  toPixel(localTrajectory[i].x, localTrajectory[i].y),
                  cv::Scalar(60, 180, 90),
+                 2);
+    }
+
+    for (size_t i = 1; i < vehicleHistory.size(); ++i) {
+        cv::line(canvas,
+                 toPixel(vehicleHistory[i - 1].x, vehicleHistory[i - 1].y),
+                 toPixel(vehicleHistory[i].x, vehicleHistory[i].y),
+                 cv::Scalar(180, 70, 180),
                  2);
     }
 

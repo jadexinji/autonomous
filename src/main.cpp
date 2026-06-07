@@ -73,6 +73,8 @@ int main(int argc, char** argv) {
 
     const double dt = 0.2;
     bool reachedGoal = false;
+    std::vector<TrajectoryPoint> vehicleHistory;
+    vehicleHistory.push_back({vehicle.pose().x, vehicle.pose().y});
 
     for (int step = 0; step < 1200; ++step) {
         for (Obstacle& obstacle : obstacles) {
@@ -84,6 +86,7 @@ int main(int argc, char** argv) {
         vehicle.update(command.acceleration, command.angularVelocity, dt);
 
         const Pose pose = vehicle.pose();
+        vehicleHistory.push_back({pose.x, pose.y});
         if (map.isObstacle(static_cast<int>(std::floor(pose.x)), static_cast<int>(std::floor(pose.y)))) {
             std::cerr << "Collision with static obstacle at pose (" << pose.x << ", " << pose.y
                       << "), grid (" << static_cast<int>(std::floor(pose.x)) << ", "
@@ -98,7 +101,7 @@ int main(int argc, char** argv) {
         }
         reachedGoal = distance(pose.x, pose.y, goal.x + 0.5, goal.y + 0.5) < 0.9;
 
-        if (viewer && !viewer->draw(map, globalPath, localTrajectory, obstacles, vehicle, start, goal, reachedGoal)) {
+        if (viewer && !viewer->draw(map, globalPath, localTrajectory, vehicleHistory, obstacles, vehicle, start, goal, reachedGoal)) {
             break;
         }
 
