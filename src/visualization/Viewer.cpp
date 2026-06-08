@@ -2,20 +2,22 @@
 
 #include <cmath>
 
-Viewer::Viewer(int cellSize) : cellSize_(cellSize), windowName_("Autonomous Path Planner") {
-    cv::namedWindow(windowName_, cv::WINDOW_AUTOSIZE);
+Viewer::Viewer(int cellSize, bool showWindow) : cellSize_(cellSize), showWindow_(showWindow), windowName_("Autonomous Path Planner") {
+    if (showWindow_) {
+        cv::namedWindow(windowName_, cv::WINDOW_AUTOSIZE);
+    }
 }
 
-bool Viewer::draw(const GridMap& map,
-                  const std::vector<Point>& globalPath,
-                  const std::vector<TrajectoryPoint>& smoothedPath,
-                  const std::vector<TrajectoryPoint>& localTrajectory,
-                  const std::vector<TrajectoryPoint>& vehicleHistory,
-                  const std::vector<Obstacle>& obstacles,
-                  const Vehicle& vehicle,
-                  const Point& start,
-                  const Point& goal,
-                  bool reachedGoal) {
+cv::Mat Viewer::render(const GridMap& map,
+                       const std::vector<Point>& globalPath,
+                       const std::vector<TrajectoryPoint>& smoothedPath,
+                       const std::vector<TrajectoryPoint>& localTrajectory,
+                       const std::vector<TrajectoryPoint>& vehicleHistory,
+                       const std::vector<Obstacle>& obstacles,
+                       const Vehicle& vehicle,
+                       const Point& start,
+                       const Point& goal,
+                       bool reachedGoal) {
     cv::Mat canvas(map.height() * cellSize_, map.width() * cellSize_, CV_8UC3, cv::Scalar(245, 245, 245));
 
     for (int y = 0; y < map.height(); ++y) {
@@ -83,6 +85,24 @@ bool Viewer::draw(const GridMap& map,
                 0.55,
                 reachedGoal ? cv::Scalar(40, 150, 40) : cv::Scalar(40, 40, 40),
                 2);
+
+    return canvas;
+}
+
+bool Viewer::draw(const GridMap& map,
+                  const std::vector<Point>& globalPath,
+                  const std::vector<TrajectoryPoint>& smoothedPath,
+                  const std::vector<TrajectoryPoint>& localTrajectory,
+                  const std::vector<TrajectoryPoint>& vehicleHistory,
+                  const std::vector<Obstacle>& obstacles,
+                  const Vehicle& vehicle,
+                  const Point& start,
+                  const Point& goal,
+                  bool reachedGoal) {
+    const cv::Mat canvas = render(map, globalPath, smoothedPath, localTrajectory, vehicleHistory, obstacles, vehicle, start, goal, reachedGoal);
+    if (!showWindow_) {
+        return true;
+    }
 
     cv::imshow(windowName_, canvas);
     const int key = cv::waitKey(30);

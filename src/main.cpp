@@ -43,10 +43,20 @@ std::string parseConfigFile(int argc, char** argv) {
     }
     return "config/demo_config.txt";
 }
+
+std::string parseValueAfterFlag(int argc, char** argv, const std::string& flag) {
+    for (int i = 1; i + 1 < argc; ++i) {
+        if (std::string(argv[i]) == flag) {
+            return argv[i + 1];
+        }
+    }
+    return "";
+}
 }
 
 int main(int argc, char** argv) {
     const bool headless = hasFlag(argc, argv, "--headless");
+    const std::string snapshotFile = parseValueAfterFlag(argc, argv, "--snapshot");
 
     SimulationConfig config;
     try {
@@ -78,13 +88,14 @@ int main(int argc, char** argv) {
     PurePursuitPlanner purePursuit;
     DWAPlanner dwa;
     std::unique_ptr<Viewer> viewer;
-    if (!headless) {
-        viewer = std::make_unique<Viewer>(22);
+    if (!headless || !snapshotFile.empty()) {
+        viewer = std::make_unique<Viewer>(22, !headless);
     }
 
     std::vector<Obstacle> obstacles = config.obstacles;
 
     bool reachedGoal = false;
+    cv::Mat lastFrame;
     std::vector<TrajectoryPoint> vehicleHistory;
     vehicleHistory.push_back({vehicle.pose().x, vehicle.pose().y});
 
@@ -114,12 +125,15 @@ int main(int argc, char** argv) {
         }
         reachedGoal = distance(pose.x, pose.y, config.goal.x + 0.5, config.goal.y + 0.5) < config.goalTolerance;
 
-        if (viewer && !viewer->draw(map, globalPath, smoothedPath, localTrajectory, vehicleHistory, obstacles, vehicle, config.start, config.goal, reachedGoal)) {
-            break;
+        if (viewer) {
+            lastFrame = viewer->render(map, globalPath, smoothedPath, localTrajectory, vehicleHistory, obstacles, vehicle, config.start, config.goal, reachedGoal);
+            if (!headless && !viewer->draw(map, globalPath, smoothedPath, localTrajectory, vehicleHistory, obstacles, vehicle, config.start, config.goal, reachedGoal)) {
+                break;
+            }
         }
 
         if (reachedGoal) {
-            if (viewer) {
+            if (viewer && !headless) {
                 cv::waitKey(0);
             }
             break;
@@ -129,5 +143,9 @@ int main(int argc, char** argv) {
     const Pose finalPose = vehicle.pose();
     std::cout << (reachedGoal ? "Goal reached." : "Goal not reached.")
               << " Final pose: (" << finalPose.x << ", " << finalPose.y << ")" << std::endl;
+    if (!snapshotFile.empty() && !lastFrame.empty()) {
+        cv::imwrite(snapshotFile, lastFrame);
+        std::cout << "Saved snapshot: " << snapshotFile << std::endl;
+    }
     return reachedGoal ? 0 : 4;
 }

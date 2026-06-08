@@ -4,6 +4,16 @@
 
 项目目标不是调用现成导航框架，而是从基础模块开始实现一个完整的路径规划闭环，便于理解导航系统中的地图表示、全局规划、局部避障、车辆运动模型和可视化流程。
 
+## 效果展示
+
+主场景动态避障：
+
+![主场景动态避障](assets/demo_scenario.png)
+
+窄通道路径跟踪：
+
+![窄通道路径跟踪](assets/narrow_passage.png)
+
 ## 项目功能
 
 - 二维栅格地图构建，支持静态障碍物与随机障碍物生成
@@ -49,6 +59,9 @@ Autonomous Path Planner
 ├── CMakeLists.txt
 ├── README.md
 ├── Autonomous_Path_Planner_README.md
+├── assets
+│   ├── demo_scenario.png
+│   └── narrow_passage.png
 ├── config
 │   ├── demo_config.txt
 │   ├── no_dynamic_obstacle.txt
@@ -169,6 +182,13 @@ cmake --build build
 
 ```bash
 ./build/autonomous_planner --map maps/demo_map.txt
+```
+
+导出当前场景最终画面：
+
+```bash
+./build/autonomous_planner --headless --config config/demo_config.txt --snapshot assets/demo_scenario.png
+./build/autonomous_planner --headless --config config/narrow_passage.txt --snapshot assets/narrow_passage.png
 ```
 
 如果程序正常到达目标点，会输出类似结果：
