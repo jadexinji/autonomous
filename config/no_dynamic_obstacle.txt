@@ -1,0 +1,6 @@
+map=maps/demo_map.txt
+start=2,2
+goal=56,26
+dt=0.2
+max_steps=1200
+goal_tolerance=0.9

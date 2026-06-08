@@ -47,9 +47,14 @@ Autonomous Path Planner
 ├── README.md
 ├── Autonomous_Path_Planner_README.md
 ├── config
-│   └── demo_config.txt
+│   ├── demo_config.txt
+│   ├── no_dynamic_obstacle.txt
+│   ├── narrow_passage.txt
+│   └── blocked_goal.txt
 ├── maps
-│   └── demo_map.txt
+│   ├── demo_map.txt
+│   ├── narrow_passage_map.txt
+│   └── blocked_goal_map.txt
 └── src
     ├── common.h
     ├── main.cpp
@@ -177,6 +182,25 @@ Goal reached. Final pose: (56.1109, 25.7763)
 
 当前默认地图为 `maps/demo_map.txt`。每一行宽度必须一致，否则程序会返回错误。
 
+## 测试场景
+
+项目提供多组配置文件，用于验证不同导航场景：
+
+```bash
+./build/autonomous_planner --headless --config config/demo_config.txt
+./build/autonomous_planner --headless --config config/no_dynamic_obstacle.txt
+./build/autonomous_planner --headless --config config/narrow_passage.txt
+./build/autonomous_planner --headless --config config/blocked_goal.txt
+```
+
+其中前三个场景应成功到达目标点。`blocked_goal.txt` 使用被障碍物完全隔断的地图，预期结果是 A* 无法找到全局路径并返回失败，用于验证异常场景处理。
+
+也可以使用脚本批量运行：
+
+```bash
+bash scripts/run_headless_tests.sh
+```
+
 ## 配置文件格式
 
 配置文件使用简单的 `key=value` 文本格式，当前默认配置为 `config/demo_config.txt`。
@@ -221,6 +245,7 @@ OpenCV 窗口中不同颜色含义如下：
 - 将全局路径规划、局部避障、车辆运动和可视化拆分为独立模块
 - 支持从文本文件加载地图，便于后续扩展不同测试场景
 - 支持通过配置文件切换地图、起终点、动态障碍物和仿真参数
+- 提供多组无窗口测试场景，覆盖正常导航、无动态障碍、窄通道和无路可走
 - 对 A* 斜向穿越障碍角点的问题进行了处理
 - 在最短路径搜索结果基础上增加路径平滑，使参考路径更适合车辆跟踪
 - DWA 同时考虑参考路径贴合、静态地图障碍和动态障碍物，避免车辆无障碍时偏离路径过远
@@ -239,7 +264,7 @@ OpenCV 窗口中不同颜色含义如下：
 - 加入 Pure Pursuit 路径跟踪模块
 - 增加更多 `.txt` 测试地图
 - 将 DWA 权重等规划参数放入配置文件
-- 增加多组无窗口测试场景
+- 增加更多复杂动态避障测试场景
 - 录制运行 GIF，并放入 README 展示项目效果
 
 ## 简历描述
