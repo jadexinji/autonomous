@@ -2,11 +2,14 @@
 
 #include "common.h"
 
+#include <string>
 #include <vector>
 
 class GridMap {
 public:
     GridMap(int width, int height);
+
+    static GridMap loadFromFile(const std::string& filePath);
 
     int width() const;
     int height() const;

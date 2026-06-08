@@ -1,10 +1,56 @@
 #include "map/GridMap.h"
 
 #include <algorithm>
+#include <fstream>
+#include <stdexcept>
 #include <random>
+#include <string>
+#include <vector>
 
 GridMap::GridMap(int width, int height)
     : width_(width), height_(height), cells_(height, std::vector<int>(width, 0)) {}
+
+GridMap GridMap::loadFromFile(const std::string& filePath) {
+    std::ifstream file(filePath);
+    if (!file) {
+        throw std::runtime_error("Failed to open map file: " + filePath);
+    }
+
+    std::vector<std::string> rows;
+    std::string line;
+    while (std::getline(file, line)) {
+        if (!line.empty() && line.back() == '\r') {
+            line.pop_back();
+        }
+        if (!line.empty()) {
+            rows.push_back(line);
+        }
+    }
+
+    if (rows.empty()) {
+        throw std::runtime_error("Map file is empty: " + filePath);
+    }
+
+    const int width = static_cast<int>(rows.front().size());
+    const int height = static_cast<int>(rows.size());
+    GridMap map(width, height);
+
+    for (int y = 0; y < height; ++y) {
+        if (static_cast<int>(rows[y].size()) != width) {
+            throw std::runtime_error("Map file has inconsistent row widths: " + filePath);
+        }
+
+        for (int x = 0; x < width; ++x) {
+            if (rows[y][x] == '1') {
+                map.setObstacle(x, y);
+            } else if (rows[y][x] != '0') {
+                throw std::runtime_error("Map file contains unsupported character: " + filePath);
+            }
+        }
+    }
+
+    return map;
+}
 
 int GridMap::width() const {
     return width_;

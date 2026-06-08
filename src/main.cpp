@@ -10,47 +10,43 @@
 #include <cmath>
 #include <iostream>
 #include <memory>
+#include <stdexcept>
 #include <string>
 #include <vector>
 
 namespace {
-void buildDemoMap(GridMap& map, const Point& start, const Point& goal) {
-    map.generateRandomObstacles(0.04, 7);
-
-    map.addRectangle(8, 5, 10, 20);
-    map.addRectangle(18, 0, 20, 14);
-    map.addRectangle(28, 11, 30, 25);
-    map.addRectangle(38, 5, 40, 22);
-    map.addRectangle(48, 17, 50, 29);
-
-    for (int y = 13; y <= 16; ++y) {
-        map.clearCell(9, y);
-        map.clearCell(19, y);
-        map.clearCell(29, y);
-        map.clearCell(39, y);
-        map.clearCell(49, y);
-    }
-
-    for (int y = start.y - 2; y <= start.y + 2; ++y) {
-        for (int x = start.x - 2; x <= start.x + 2; ++x) {
-            map.clearCell(x, y);
+bool hasFlag(int argc, char** argv, const std::string& flag) {
+    for (int i = 1; i < argc; ++i) {
+        if (std::string(argv[i]) == flag) {
+            return true;
         }
     }
-    for (int y = goal.y - 2; y <= goal.y + 2; ++y) {
-        for (int x = goal.x - 2; x <= goal.x + 2; ++x) {
-            map.clearCell(x, y);
+    return false;
+}
+
+std::string parseMapFile(int argc, char** argv) {
+    for (int i = 1; i + 1 < argc; ++i) {
+        if (std::string(argv[i]) == "--map") {
+            return argv[i + 1];
         }
     }
+    return "maps/demo_map.txt";
 }
 }
 
 int main(int argc, char** argv) {
-    const bool headless = argc > 1 && std::string(argv[1]) == "--headless";
+    const bool headless = hasFlag(argc, argv, "--headless");
 
     const Point start{2, 2};
     const Point goal{56, 26};
-    GridMap map(60, 30);
-    buildDemoMap(map, start, goal);
+    const std::string mapFile = parseMapFile(argc, argv);
+    GridMap map(0, 0);
+    try {
+        map = GridMap::loadFromFile(mapFile);
+    } catch (const std::exception& error) {
+        std::cerr << error.what() << std::endl;
+        return 1;
+    }
 
     AStarPlanner astar(true);
     const std::vector<Point> globalPath = astar.plan(map, start, goal);
