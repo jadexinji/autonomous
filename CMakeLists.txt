@@ -17,6 +17,7 @@ add_executable(autonomous_planner
     src/planner/PurePursuit.cpp
     src/vehicle/Vehicle.cpp
     src/obstacle/Obstacle.cpp
+    src/perception/VideoPerception.cpp
     src/simulation/SimulationConfig.cpp
     src/visualization/Viewer.cpp
 )

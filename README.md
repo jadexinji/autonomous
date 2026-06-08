@@ -14,6 +14,10 @@
 
 ![窄通道路径跟踪](assets/narrow_passage.png)
 
+视频感知结果参与局部避障：
+
+![视频感知参与规划](assets/perception_planning_demo.png)
+
 ## 项目功能
 
 - 二维栅格地图构建，支持静态障碍物与随机障碍物生成
@@ -25,6 +29,7 @@
 - 简化车辆运动模型，支持速度、航向角和位置更新
 - Pure Pursuit 路径跟踪，为局部规划提供参考转向
 - DWA 局部轨迹预测与动态障碍物避让
+- 视频感知 V2，支持读取视频、检测红色目标区域，并投影为地图中的临时动态障碍物
 - 增加参考路径贴合评分，使车辆优先跟随 A* 全局路径
 - 静态地图碰撞检测与动态障碍物碰撞检测
 - OpenCV 可视化地图、全局路径、局部轨迹、车辆历史轨迹和障碍物
@@ -48,6 +53,8 @@ Autonomous Path Planner
 │   └── Vehicle：车辆状态与运动更新
 ├── Obstacle Module
 │   └── Obstacle：动态障碍物位置更新
+├── Perception Module
+│   └── VideoPerception：视频读取、颜色目标检测与感知障碍物生成
 └── Visualization
     └── Viewer：OpenCV 可视化显示
 ```
@@ -60,8 +67,9 @@ Autonomous Path Planner
 ├── README.md
 ├── Autonomous_Path_Planner_README.md
 ├── assets
-│   ├── demo_scenario.png
-│   └── narrow_passage.png
+    │   ├── demo_scenario.png
+│   ├── narrow_passage.png
+│   └── perception_planning_demo.png
 ├── config
 │   ├── demo_config.txt
 │   ├── no_dynamic_obstacle.txt
@@ -92,6 +100,9 @@ Autonomous Path Planner
     ├── obstacle
     │   ├── Obstacle.h
     │   └── Obstacle.cpp
+    ├── perception
+    │   ├── VideoPerception.h
+    │   └── VideoPerception.cpp
     ├── simulation
     │   ├── SimulationConfig.h
     │   └── SimulationConfig.cpp
@@ -191,6 +202,20 @@ cmake --build build
 ./build/autonomous_planner --headless --config config/narrow_passage.txt --snapshot assets/narrow_passage.png
 ```
 
+运行视频感知演示：
+
+```bash
+./build/autonomous_planner --config config/demo_config.txt --video videos/sample_perception.mp4
+```
+
+视频感知窗口会检测画面中的红色目标区域，并绘制检测框。程序会将检测框中心按比例投影到当前栅格地图，生成临时动态障碍物，并交给 DWA 参与局部避障。
+
+导出视频感知参与规划的最终画面：
+
+```bash
+./build/autonomous_planner --headless --config config/demo_config.txt --video videos/sample_perception.mp4 --snapshot assets/perception_planning_demo.png
+```
+
 如果程序正常到达目标点，会输出类似结果：
 
 ```text
@@ -278,6 +303,8 @@ OpenCV 窗口中不同颜色含义如下：
 - 支持从文本文件加载地图，便于后续扩展不同测试场景
 - 支持通过配置文件切换地图、起终点、动态障碍物和仿真参数
 - 提供多组无窗口测试场景，覆盖正常导航、无动态障碍、窄通道和无路可走
+- 新增可选视频感知模块，可读取视频并基于 OpenCV 完成简单目标检测
+- 可将视频检测结果转换为临时动态障碍物，接入 DWA 局部避障流程
 - 对 A* 斜向穿越障碍角点的问题进行了处理
 - 在最短路径搜索结果基础上增加路径平滑，使参考路径更适合车辆跟踪
 - 引入 Pure Pursuit 生成参考转向，并由 DWA 结合安全约束进行最终控制选择
@@ -288,6 +315,8 @@ OpenCV 窗口中不同颜色含义如下：
 
 - 车辆模型仍是简化模型，不是严格的自行车模型
 - DWA 为教学和演示版本，参数仍需进一步调优
+- 视频感知当前使用颜色阈值检测，尚未接入 YOLO 等深度学习目标检测模型
+- 视频到地图的映射使用比例投影，暂未进行真实相机标定和坐标变换
 - 暂未加入系统化单元测试
 
 ## 后续优化方向
@@ -296,8 +325,9 @@ OpenCV 窗口中不同颜色含义如下：
 - 增加更多 `.txt` 测试地图
 - 将 DWA 权重等规划参数放入配置文件
 - 增加更多复杂动态避障测试场景
+- 使用 YOLO 等模型替换当前颜色阈值检测
 - 录制运行 GIF，并放入 README 展示项目效果
 
 ## 简历描述
 
-基于 C++17 实现自动驾驶路径规划与动态避障仿真系统，设计二维栅格地图模块、A* 全局路径规划算法、路径平滑模块、Pure Pursuit 路径跟踪、DWA 局部避障算法和简化车辆运动模型，并基于 OpenCV 完成地图、路径、车辆轨迹和动态障碍物的可视化展示。项目支持地图文件加载、仿真配置读取、静态障碍物碰撞检测、动态障碍物避让和无窗口仿真验证，可模拟车辆从起点到目标点的导航过程。
+基于 C++17 实现自动驾驶路径规划与动态避障仿真系统，设计二维栅格地图模块、A* 全局路径规划算法、路径平滑模块、Pure Pursuit 路径跟踪、DWA 局部避障算法、视频感知模块和简化车辆运动模型，并基于 OpenCV 完成地图、路径、车辆轨迹、动态障碍物和视频目标检测的可视化展示。项目支持地图文件加载、仿真配置读取、静态障碍物碰撞检测、动态障碍物避让、视频检测结果生成临时障碍物和无窗口仿真验证，可模拟车辆从起点到目标点的导航过程。
