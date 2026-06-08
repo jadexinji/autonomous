@@ -7,11 +7,6 @@
 
 #include <vector>
 
-struct ControlCommand {
-    double acceleration = 0.0;
-    double angularVelocity = 0.0;
-};
-
 class DWAPlanner {
 public:
     DWAPlanner();
@@ -20,6 +15,7 @@ public:
                         const GridMap& map,
                         const std::vector<Obstacle>& obstacles,
                         const std::vector<TrajectoryPoint>& referencePath,
+                        const ControlCommand& trackingCommand,
                         std::vector<TrajectoryPoint>& bestTrajectory) const;
 
 private:
@@ -37,6 +33,7 @@ private:
                            const GridMap& map,
                            const std::vector<Obstacle>& obstacles,
                            const std::vector<TrajectoryPoint>& referencePath,
+                           const ControlCommand& trackingCommand,
                            const TrajectoryPoint& localGoal,
                            std::vector<TrajectoryPoint>& trajectory) const;
 

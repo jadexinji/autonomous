@@ -16,6 +16,7 @@ ControlCommand DWAPlanner::plan(const Vehicle& vehicle,
                                 const GridMap& map,
                                 const std::vector<Obstacle>& obstacles,
                                 const std::vector<TrajectoryPoint>& referencePath,
+                                const ControlCommand& trackingCommand,
                                 std::vector<TrajectoryPoint>& bestTrajectory) const {
     const Pose pose = vehicle.pose();
     const double currentVelocity = vehicle.velocity();
@@ -32,7 +33,7 @@ ControlCommand DWAPlanner::plan(const Vehicle& vehicle,
     for (double velocity = minVelocity; velocity <= maxVelocity + 1e-6; velocity += 0.2) {
         for (double angularVelocity = -maxAngularVelocity_; angularVelocity <= maxAngularVelocity_ + 1e-6; angularVelocity += 0.2) {
             std::vector<TrajectoryPoint> trajectory;
-            const double score = scoreTrajectory(pose, currentVelocity, velocity, angularVelocity, map, obstacles, referencePath, localGoal, trajectory);
+            const double score = scoreTrajectory(pose, currentVelocity, velocity, angularVelocity, map, obstacles, referencePath, trackingCommand, localGoal, trajectory);
             if (score > bestScore) {
                 bestScore = score;
                 bestVelocity = velocity;
@@ -61,6 +62,7 @@ double DWAPlanner::scoreTrajectory(const Pose& startPose,
                                    const GridMap& map,
                                    const std::vector<Obstacle>& obstacles,
                                    const std::vector<TrajectoryPoint>& referencePath,
+                                   const ControlCommand& trackingCommand,
                                    const TrajectoryPoint& localGoal,
                                    std::vector<TrajectoryPoint>& trajectory) const {
     Pose pose = startPose;
@@ -99,8 +101,10 @@ double DWAPlanner::scoreTrajectory(const Pose& startPose,
     const double endGoalDistance = distance(pose.x, pose.y, localGoal.x, localGoal.y);
     const double progressScore = std::clamp(startGoalDistance - endGoalDistance, -1.0, 1.0);
     const double trackingScore = 1.0 / (1.0 + pathDistance(referencePath, pose.x, pose.y));
+    const double steeringError = std::abs(normalizeAngle(angularVelocity - trackingCommand.angularVelocity));
+    const double purePursuitScore = 1.0 - std::min(steeringError / maxAngularVelocity_, 1.0);
 
-    return trackingScore * 0.30 + progressScore * 0.25 + headingScore * 0.15 + staticScore * 0.10 + dynamicScore * 0.15 + velocityScore * 0.05;
+    return purePursuitScore * 0.10 + trackingScore * 0.30 + progressScore * 0.25 + headingScore * 0.15 + staticScore * 0.10 + dynamicScore * 0.07 + velocityScore * 0.03;
 }
 
 TrajectoryPoint DWAPlanner::chooseLocalGoal(const Pose& pose, const std::vector<TrajectoryPoint>& referencePath) const {

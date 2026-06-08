@@ -4,6 +4,7 @@
 #include "planner/AStar.h"
 #include "planner/DWA.h"
 #include "planner/PathSmoother.h"
+#include "planner/PurePursuit.h"
 #include "simulation/SimulationConfig.h"
 #include "vehicle/Vehicle.h"
 #include "visualization/Viewer.h"
@@ -74,6 +75,7 @@ int main(int argc, char** argv) {
     const std::vector<TrajectoryPoint> smoothedPath = pathSmoother.smooth(map, globalPath);
 
     Vehicle vehicle(config.start.x + 0.5, config.start.y + 0.5, 0.0, 0.0);
+    PurePursuitPlanner purePursuit;
     DWAPlanner dwa;
     std::unique_ptr<Viewer> viewer;
     if (!headless) {
@@ -92,7 +94,8 @@ int main(int argc, char** argv) {
         }
 
         std::vector<TrajectoryPoint> localTrajectory;
-        const ControlCommand command = dwa.plan(vehicle, map, obstacles, smoothedPath, localTrajectory);
+        const ControlCommand trackingCommand = purePursuit.plan(vehicle, smoothedPath);
+        const ControlCommand command = dwa.plan(vehicle, map, obstacles, smoothedPath, trackingCommand, localTrajectory);
         vehicle.update(command.acceleration, command.angularVelocity, config.dt);
 
         const Pose pose = vehicle.pose();
@@ -117,7 +120,7 @@ int main(int argc, char** argv) {
 
         if (reachedGoal) {
             if (viewer) {
-                cv::waitKey(900);
+                cv::waitKey(0);
             }
             break;
         }
@@ -126,5 +129,5 @@ int main(int argc, char** argv) {
     const Pose finalPose = vehicle.pose();
     std::cout << (reachedGoal ? "Goal reached." : "Goal not reached.")
               << " Final pose: (" << finalPose.x << ", " << finalPose.y << ")" << std::endl;
-    return 0;
+    return reachedGoal ? 0 : 4;
 }

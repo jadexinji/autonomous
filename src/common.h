@@ -24,6 +24,11 @@ struct TrajectoryPoint {
     double y = 0.0;
 };
 
+struct ControlCommand {
+    double acceleration = 0.0;
+    double angularVelocity = 0.0;
+};
+
 inline double distance(double x1, double y1, double x2, double y2) {
     const double dx = x1 - x2;
     const double dy = y1 - y2;
