@@ -8,6 +8,7 @@
 
 - 二维栅格地图构建，支持静态障碍物与随机障碍物生成
 - 支持从文本文件加载 0/1 栅格地图
+- 支持通过配置文件设置地图、起点、终点、动态障碍物和仿真参数
 - A* 全局路径规划，支持 8 邻域搜索
 - 禁止斜向穿越障碍物角点，降低路径贴边和碰撞风险
 - 基于可视线 shortcut 与角点平滑生成更自然的参考路径
@@ -45,6 +46,8 @@ Autonomous Path Planner
 ├── CMakeLists.txt
 ├── README.md
 ├── Autonomous_Path_Planner_README.md
+├── config
+│   └── demo_config.txt
 ├── maps
 │   └── demo_map.txt
 └── src
@@ -66,6 +69,9 @@ Autonomous Path Planner
     ├── obstacle
     │   ├── Obstacle.h
     │   └── Obstacle.cpp
+    ├── simulation
+    │   ├── SimulationConfig.h
+    │   └── SimulationConfig.cpp
     └── visualization
         ├── Viewer.h
         └── Viewer.cpp
@@ -136,6 +142,12 @@ cmake --build build
 ./build/autonomous_planner --headless
 ```
 
+指定配置文件运行：
+
+```bash
+./build/autonomous_planner --config config/demo_config.txt
+```
+
 指定地图文件运行：
 
 ```bash
@@ -165,6 +177,28 @@ Goal reached. Final pose: (56.1109, 25.7763)
 
 当前默认地图为 `maps/demo_map.txt`。每一行宽度必须一致，否则程序会返回错误。
 
+## 配置文件格式
+
+配置文件使用简单的 `key=value` 文本格式，当前默认配置为 `config/demo_config.txt`。
+
+示例：
+
+```text
+map=maps/demo_map.txt
+start=2,2
+goal=56,26
+dt=0.2
+max_steps=1200
+goal_tolerance=0.9
+obstacle=16.0,15.0,0.0,0.45,0.65
+```
+
+其中 `obstacle` 的格式为：
+
+```text
+obstacle=x,y,vx,vy,radius
+```
+
 ## 可视化说明
 
 OpenCV 窗口中不同颜色含义如下：
@@ -186,6 +220,7 @@ OpenCV 窗口中不同颜色含义如下：
 - 使用 C++17 实现完整导航规划闭环，而不是只展示单个算法
 - 将全局路径规划、局部避障、车辆运动和可视化拆分为独立模块
 - 支持从文本文件加载地图，便于后续扩展不同测试场景
+- 支持通过配置文件切换地图、起终点、动态障碍物和仿真参数
 - 对 A* 斜向穿越障碍角点的问题进行了处理
 - 在最短路径搜索结果基础上增加路径平滑，使参考路径更适合车辆跟踪
 - DWA 同时考虑参考路径贴合、静态地图障碍和动态障碍物，避免车辆无障碍时偏离路径过远
@@ -195,7 +230,6 @@ OpenCV 窗口中不同颜色含义如下：
 
 - 车辆模型仍是简化模型，不是严格的自行车模型
 - DWA 为教学和演示版本，参数仍需进一步调优
-- 起点、终点和动态障碍物仍在代码中配置
 - 暂未加入 Pure Pursuit 跟踪
 - 暂未加入系统化单元测试
 
@@ -204,10 +238,10 @@ OpenCV 窗口中不同颜色含义如下：
 - 继续优化路径平滑效果，例如 Bezier 或 B-spline
 - 加入 Pure Pursuit 路径跟踪模块
 - 增加更多 `.txt` 测试地图
-- 将速度、加速度、DWA 权重等参数放入配置文件
+- 将 DWA 权重等规划参数放入配置文件
 - 增加多组无窗口测试场景
 - 录制运行 GIF，并放入 README 展示项目效果
 
 ## 简历描述
 
-基于 C++17 实现自动驾驶路径规划与动态避障仿真系统，设计二维栅格地图模块、A* 全局路径规划算法、路径平滑模块、DWA 局部避障算法和简化车辆运动模型，并基于 OpenCV 完成地图、路径、车辆轨迹和动态障碍物的可视化展示。项目支持静态障碍物碰撞检测、动态障碍物避让和无窗口仿真验证，可模拟车辆从起点到目标点的导航过程。
+基于 C++17 实现自动驾驶路径规划与动态避障仿真系统，设计二维栅格地图模块、A* 全局路径规划算法、路径平滑模块、DWA 局部避障算法和简化车辆运动模型，并基于 OpenCV 完成地图、路径、车辆轨迹和动态障碍物的可视化展示。项目支持地图文件加载、仿真配置读取、静态障碍物碰撞检测、动态障碍物避让和无窗口仿真验证，可模拟车辆从起点到目标点的导航过程。

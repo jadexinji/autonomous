@@ -16,6 +16,7 @@ add_executable(autonomous_planner
     src/planner/PathSmoother.cpp
     src/vehicle/Vehicle.cpp
     src/obstacle/Obstacle.cpp
+    src/simulation/SimulationConfig.cpp
     src/visualization/Viewer.cpp
 )
 

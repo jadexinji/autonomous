@@ -4,6 +4,7 @@
 #include "planner/AStar.h"
 #include "planner/DWA.h"
 #include "planner/PathSmoother.h"
+#include "simulation/SimulationConfig.h"
 #include "vehicle/Vehicle.h"
 #include "visualization/Viewer.h"
 
@@ -32,14 +33,29 @@ std::string parseMapFile(int argc, char** argv) {
     }
     return "maps/demo_map.txt";
 }
+
+std::string parseConfigFile(int argc, char** argv) {
+    for (int i = 1; i + 1 < argc; ++i) {
+        if (std::string(argv[i]) == "--config") {
+            return argv[i + 1];
+        }
+    }
+    return "config/demo_config.txt";
+}
 }
 
 int main(int argc, char** argv) {
     const bool headless = hasFlag(argc, argv, "--headless");
 
-    const Point start{2, 2};
-    const Point goal{56, 26};
-    const std::string mapFile = parseMapFile(argc, argv);
+    SimulationConfig config;
+    try {
+        config = SimulationConfig::loadFromFile(parseConfigFile(argc, argv));
+    } catch (const std::exception& error) {
+        std::cerr << error.what() << std::endl;
+        return 1;
+    }
+
+    const std::string mapFile = hasFlag(argc, argv, "--map") ? parseMapFile(argc, argv) : config.mapFile;
     GridMap map(0, 0);
     try {
         map = GridMap::loadFromFile(mapFile);
@@ -49,7 +65,7 @@ int main(int argc, char** argv) {
     }
 
     AStarPlanner astar(true);
-    const std::vector<Point> globalPath = astar.plan(map, start, goal);
+    const std::vector<Point> globalPath = astar.plan(map, config.start, config.goal);
     if (globalPath.empty()) {
         std::cerr << "Failed to find a global path." << std::endl;
         return 1;
@@ -57,32 +73,27 @@ int main(int argc, char** argv) {
     PathSmoother pathSmoother;
     const std::vector<TrajectoryPoint> smoothedPath = pathSmoother.smooth(map, globalPath);
 
-    Vehicle vehicle(start.x + 0.5, start.y + 0.5, 0.0, 0.0);
+    Vehicle vehicle(config.start.x + 0.5, config.start.y + 0.5, 0.0, 0.0);
     DWAPlanner dwa;
     std::unique_ptr<Viewer> viewer;
     if (!headless) {
         viewer = std::make_unique<Viewer>(22);
     }
 
-    std::vector<Obstacle> obstacles = {
-        {16.0, 15.0, 0.0, 0.45, 0.65},
-        {34.0, 8.0, 0.0, 0.35, 0.65},
-        {45.0, 22.0, 0.0, -0.40, 0.65},
-    };
+    std::vector<Obstacle> obstacles = config.obstacles;
 
-    const double dt = 0.2;
     bool reachedGoal = false;
     std::vector<TrajectoryPoint> vehicleHistory;
     vehicleHistory.push_back({vehicle.pose().x, vehicle.pose().y});
 
-    for (int step = 0; step < 1200; ++step) {
+    for (int step = 0; step < config.maxSteps; ++step) {
         for (Obstacle& obstacle : obstacles) {
-            obstacle.update(dt, map.width(), map.height());
+            obstacle.update(config.dt, map.width(), map.height());
         }
 
         std::vector<TrajectoryPoint> localTrajectory;
         const ControlCommand command = dwa.plan(vehicle, map, obstacles, smoothedPath, localTrajectory);
-        vehicle.update(command.acceleration, command.angularVelocity, dt);
+        vehicle.update(command.acceleration, command.angularVelocity, config.dt);
 
         const Pose pose = vehicle.pose();
         vehicleHistory.push_back({pose.x, pose.y});
@@ -98,9 +109,9 @@ int main(int argc, char** argv) {
                 return 3;
             }
         }
-        reachedGoal = distance(pose.x, pose.y, goal.x + 0.5, goal.y + 0.5) < 0.9;
+        reachedGoal = distance(pose.x, pose.y, config.goal.x + 0.5, config.goal.y + 0.5) < config.goalTolerance;
 
-        if (viewer && !viewer->draw(map, globalPath, smoothedPath, localTrajectory, vehicleHistory, obstacles, vehicle, start, goal, reachedGoal)) {
+        if (viewer && !viewer->draw(map, globalPath, smoothedPath, localTrajectory, vehicleHistory, obstacles, vehicle, config.start, config.goal, reachedGoal)) {
             break;
         }
 
