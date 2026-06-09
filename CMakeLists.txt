@@ -28,3 +28,18 @@ target_include_directories(autonomous_planner PRIVATE
 )
 
 target_link_libraries(autonomous_planner PRIVATE ${OpenCV_LIBS})
+
+add_executable(slam_icp_demo
+    src/slam_demo.cpp
+    src/slam/ScanSimulator.cpp
+    src/slam/ICPMatcher.cpp
+    src/slam/OccupancyGrid.cpp
+    src/slam/SlamViewer.cpp
+)
+
+target_include_directories(slam_icp_demo PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/src
+    ${OpenCV_INCLUDE_DIRS}
+)
+
+target_link_libraries(slam_icp_demo PRIVATE ${OpenCV_LIBS})
